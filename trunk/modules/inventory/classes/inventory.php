@@ -317,7 +317,8 @@ class inventory {
 		$db->transStart();
 		// rename the afffected tables
 		for ($i = 0; $i < count($sku_list); $i++) {
-	  		$new_sku = str_replace($this->sku, $newSku, $sku_list[$i], $count = 1);
+	  		// Each listed SKU starts with the item's own; only that leading part changes.
+	  		$new_sku = $newSku . substr($sku_list[$i], strlen($this->sku));
 	  		$result = $db->Execute("update " . TABLE_INVENTORY .           " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
 	  		$result = $db->Execute("update " . TABLE_INVENTORY_ASSY_LIST . " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
 	  		$result = $db->Execute("update " . TABLE_INVENTORY_COGS_OWED . " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
@@ -325,6 +326,9 @@ class inventory {
 	  		$result = $db->Execute("update " . TABLE_INVENTORY_MS_LIST .   " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
 	  		$result = $db->Execute("update " . TABLE_JOURNAL_ITEM .        " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
 	  		$result = $db->Execute("update " . TABLE_INVENTORY_PURCHASE .  " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
+	  		if (defined('TABLE_SHIPPING_LOG_ITEMS') && db_table_exists(TABLE_SHIPPING_LOG_ITEMS)) {
+	  			$db->Execute("update " . TABLE_SHIPPING_LOG_ITEMS . " set sku = '" . db_input($new_sku) . "' where sku = '" . db_input($sku_list[$i]) . "'");
+	  		}
 		}
 		$db->transCommit();
 		return true;
