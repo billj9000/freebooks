@@ -340,15 +340,18 @@ class paypal extends payment {
       'invoice_date'  => date('Y-m-d'),
       'payment_term'  => ['term_type' => 'DUE_ON_RECEIPT'],
     ];
-    if ($discount > 0.0) {
-      $detail['discount'] = ['amount' => ['currency_code' => $currency, 'value' => number_format($discount, 2, '.', '')]];
-    }
-
     $payload = [
       'detail'             => $detail,
       'primary_recipients' => [['billing_info' => $billing_info]],
       'items'              => $line_items,
     ];
+    // An invoice-wide discount belongs in amount.breakdown.discount.invoice_discount:
+    // PayPal ignores a discount anywhere else in the invoice and bills the full price.
+    if ($discount > 0.0) {
+      $payload['amount'] = ['breakdown' => ['discount' => ['invoice_discount' => [
+        'amount' => ['currency_code' => $currency, 'value' => number_format($discount, 2, '.', '')],
+      ]]]];
+    }
     if ($invoicer) $payload['invoicer'] = $invoicer;
     $data = $this->paypal_request('v2/invoicing/invoices', $payload);
     if (!$data || !isset($data['id'])) return false;
