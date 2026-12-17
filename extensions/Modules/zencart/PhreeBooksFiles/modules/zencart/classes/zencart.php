@@ -114,6 +114,14 @@ class zencart {
             $product['productURL'] = $inv['ProductURL'];
         }
 
+        // Customs fields, which the store's duty quote at checkout needs. Each is sent only when
+        // the item has one: the store leaves a field it is not sent alone, so a value entered in
+        // the store is not blanked by an item that has none.
+        $hs_code = trim((string)($inv['hs_code'] ?? ''));
+        if ($hs_code !== '') $product['productHsCode'] = $hs_code;
+        $origin = strtoupper(trim((string)($inv['country_of_origin'] ?? '')));
+        if ($origin !== '') $product['productCountryOrigin'] = $origin;
+
         // Price — global ZENCART_PRICE_SHEET takes priority; item-level inventory.price_sheet
         // is the fallback. Either way, tiers are sent as a sequential JSON array.
         $sheet_name = '';
